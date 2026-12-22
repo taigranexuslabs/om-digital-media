@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OM Digital Media - Animated Code Logo</title>
+  <style>
+    :root {
+      --logo-black: #000;
+      --logo-white: #fff;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      background: transparent;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    .logo {
+      width: min(92vw, 1200px);
+      display: grid;
+      justify-items: center;
+      text-align: center;
+    }
+
+    .monogram {
+      width: 82%;
+      height: auto;
+      overflow: visible;
+    }
+
+    .monogram-part {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: monogram-in 800ms cubic-bezier(.2,.75,.25,1) both;
+    }
+
+    .monogram-part:nth-child(2) {
+      animation-delay: 120ms;
+    }
+
+    .wordmark {
+      margin-top: -2%;
+      color: var(--logo-black);
+      font-size: clamp(2.2rem, 8vw, 6rem);
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: .07em;
+      white-space: nowrap;
+    }
+
+    .wordmark-letter {
+      display: inline-block;
+      transform-box: fill-box;
+      transform-origin: center bottom;
+      animation: letter-in 650ms cubic-bezier(.2,.75,.25,1) both;
+      animation-delay: calc(var(--i) * 55ms + 500ms);
+    }
+
+    .wordmark-space {
+      display: inline-block;
+      width: .36em;
+    }
+
+    .tagline {
+      margin-top: 1.2%;
+      color: var(--logo-black);
+      font-family: "Arial Narrow", Arial, Helvetica, sans-serif;
+      font-size: clamp(.65rem, 2.2vw, 2.1rem);
+      font-weight: 700;
+      letter-spacing: .08em;
+      white-space: nowrap;
+    }
+
+    .rule {
+      width: 82%;
+      height: 3px;
+      margin-top: 2%;
+      background: var(--logo-black);
+      transform-origin: left;
+      animation: rule-in 800ms ease-out 1.35s both;
+    }
+
+    @keyframes monogram-in {
+      from {
+        opacity: 0;
+        transform: scale(.82) translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    @keyframes letter-in {
+      from {
+        opacity: 0;
+        transform: translateY(.55em) rotate(8deg);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) rotate(0);
+      }
+    }
+
+    @keyframes rule-in {
+      from {
+        transform: scaleX(0);
+      }
+      to {
+        transform: scaleX(1);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 1ms !important;
+        animation-delay: 0ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="logo" role="img" aria-label="OM Digital Media - Digital Printing, Signage, Fabrication Works">
+    <svg class="monogram" viewBox="0 0 1200 500" aria-hidden="true">
+      <g fill="#000" stroke="#000" stroke-linejoin="round">
+        <path class="monogram-part" d="M530 60L650 60L787 278L924 60L1013 60L1013 435L895 435L895 205L819 329L755 329L679 205L679 435L530 435Z" stroke-width="10"/>
+        <path class="monogram-part" d="M345 34C226 34 144 118 144 235C144 352 226 436 345 436C464 436 546 352 546 235C546 118 464 34 345 34ZM345 152C391 152 425 187 425 235C425 283 391 318 345 318C299 318 265 283 265 235C265 187 299 152 345 152Z" fill-rule="evenodd" stroke="#fff" stroke-width="22"/>
+      </g>
+
+    </svg>
+
+    <div class="wordmark" aria-hidden="true">
+      <span class="wordmark-letter" style="--i:0">D</span>
+      <span class="wordmark-letter" style="--i:1">I</span>
+      <span class="wordmark-letter" style="--i:2">G</span>
+      <span class="wordmark-letter" style="--i:3">I</span>
+      <span class="wordmark-letter" style="--i:4">T</span>
+      <span class="wordmark-letter" style="--i:5">A</span>
+      <span class="wordmark-letter" style="--i:6">L</span>
+      <span class="wordmark-space"></span>
+      <span class="wordmark-letter" style="--i:7">M</span>
+      <span class="wordmark-letter" style="--i:8">E</span>
+      <span class="wordmark-letter" style="--i:9">D</span>
+      <span class="wordmark-letter" style="--i:10">I</span>
+      <span class="wordmark-letter" style="--i:11">A</span>
+    </div>
+
+    <div class="tagline" aria-hidden="true">DIGITAL PRINTING | SIGNAGE | FABRICATION WORKS</div>
+    <div class="rule" aria-hidden="true"></div>
+  </div>
+</body>
+</html>
