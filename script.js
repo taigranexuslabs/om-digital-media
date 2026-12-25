@@ -44,6 +44,187 @@ stickyHeader.append(document.querySelector(".oh-logo"), document.querySelector("
         updateBackCards();
         window.addEventListener("pagehide", () => cancelAnimationFrame(frame), { once: true });
 
+        const creationRail = document.querySelector(".creation-rail");
+        if (creationRail) {
+            const creationTrack = creationRail.querySelector(".creation-track");
+            const overlay = document.querySelector("#creation-overlay");
+            const overlayMedia = document.querySelector("#creation-overlay-media");
+            const overlayTitle = document.querySelector("#creation-overlay-title");
+            const overlayDescription = document.querySelector("#creation-overlay-description");
+            const overlayCount = document.querySelector("#creation-overlay-count");
+            const overlayPrev = document.querySelector("#creation-overlay-prev");
+            const overlayNext = document.querySelector("#creation-overlay-next");
+            const slicesPerTile = 16;
+            const creationTiles = [];
+            const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+            let creationOffset = 0;
+            let creationFrame;
+            let previousTime = performance.now();
+            let creationItems = [];
+            let activeCreation = 0;
+            let creationPaused = false;
+            let previousFocus = null;
+
+            const closeOverlay = () => {
+                overlay.classList.remove("is-open");
+                overlay.setAttribute("aria-hidden", "true");
+                creationPaused = false;
+                overlayMedia.querySelectorAll("video").forEach((video) => video.pause());
+                window.setTimeout(() => {
+                    overlay.hidden = true;
+                    previousFocus?.focus();
+                }, 250);
+            };
+
+            const showCreation = (index) => {
+                activeCreation = (index + creationItems.length) % creationItems.length;
+                const item = creationItems[activeCreation];
+                overlayMedia.replaceChildren();
+
+                if (item.type === "video") {
+                    const video = document.createElement("video");
+                    video.src = item.src;
+                    video.poster = item.poster || "";
+                    video.autoplay = true;
+                    video.controls = true;
+                    video.muted = true;
+                    video.loop = true;
+                    video.playsInline = true;
+                    video.setAttribute("aria-label", item.alt || item.title);
+                    overlayMedia.append(video);
+                } else {
+                    const image = document.createElement("img");
+                    image.src = item.src;
+                    image.alt = item.alt || item.title;
+                    overlayMedia.append(image);
+                }
+
+                overlayTitle.textContent = item.title;
+                overlayDescription.textContent = item.description;
+                overlayCount.textContent = `${activeCreation + 1} / ${creationItems.length}`;
+            };
+
+            const openOverlay = (index) => {
+                previousFocus = document.activeElement;
+                creationPaused = true;
+                showCreation(index);
+                overlay.hidden = false;
+                overlay.setAttribute("aria-hidden", "false");
+                requestAnimationFrame(() => overlay.classList.add("is-open"));
+                overlay.querySelector(".creation-overlay-close").focus();
+            };
+
+            overlay.querySelectorAll("[data-overlay-close]").forEach((button) =>
+                button.addEventListener("click", closeOverlay));
+            overlayPrev.addEventListener("click", () => showCreation(activeCreation - 1));
+            overlayNext.addEventListener("click", () => showCreation(activeCreation + 1));
+            document.addEventListener("keydown", (event) => {
+                if (overlay.hidden) return;
+                if (event.key === "Escape") closeOverlay();
+                if (event.key === "ArrowLeft") showCreation(activeCreation - 1);
+                if (event.key === "ArrowRight") showCreation(activeCreation + 1);
+            });
+
+            const buildTiles = () => {
+                const tileCount = Math.max(8, creationItems.length * 4);
+                creationTrack.replaceChildren();
+                creationTiles.length = 0;
+
+                for (let tileIndex = 0; tileIndex < tileCount; tileIndex++) {
+                    const itemIndex = tileIndex % creationItems.length;
+                    const item = creationItems[itemIndex];
+                    const tile = document.createElement("button");
+                    tile.type = "button";
+                    tile.className = "creation-tile";
+                    tile.setAttribute("aria-label", `View ${item.title}`);
+                    tile.dataset.creationIndex = String(itemIndex);
+
+                    if (item.type === "video") {
+                        const video = document.createElement("video");
+                        video.className = "creation-video";
+                        video.src = item.src;
+                        video.poster = item.poster || "";
+                        video.autoplay = true;
+                        video.muted = true;
+                        video.loop = true;
+                        video.playsInline = true;
+                        tile.append(video);
+                    } else {
+                        for (let sliceIndex = 0; sliceIndex < slicesPerTile; sliceIndex++) {
+                            const slice = document.createElement("span");
+                            slice.className = "creation-slice";
+                            slice.style.backgroundImage = `url('${item.src}')`;
+                            slice.style.backgroundPosition =
+                                `${sliceIndex / (slicesPerTile - 1) * 100}% 50%`;
+                            tile.append(slice);
+                        }
+                    }
+
+                    tile.addEventListener("click", () => openOverlay(itemIndex));
+                    creationTrack.append(tile);
+                    creationTiles.push(tile);
+                }
+            };
+
+            const animateCreations = (time) => {
+                const railWidth = creationRail.clientWidth;
+                const tileHeight = creationTiles[0].offsetHeight;
+                const camera = 1.6;
+                const bend = 80 * Math.PI / 180;
+                const radius = railWidth *
+                    (camera - 1 + Math.cos(bend)) / (2 * camera * Math.sin(bend));
+                const unit = tileHeight / radius * 180 / Math.PI;
+                const pitch = 1.78 * unit;
+                const limit = 80 + 1.78 * unit / 2;
+                const loopWidth = creationTiles.length * pitch;
+                const delta = Math.min((time - previousTime) / 1000, .05);
+                previousTime = time;
+                creationTrack.style.perspective = `${radius * camera}px`;
+
+                if (!reduceMotion.matches && !creationPaused) {
+                    creationOffset = (creationOffset + delta * 12) % loopWidth;
+                }
+
+                creationTiles.forEach((tile, index) => {
+                    let angle = ((index * pitch - creationOffset + loopWidth / 2) % loopWidth + loopWidth)
+                        % loopWidth - loopWidth / 2;
+                    const visible = Math.abs(angle) <= limit;
+                    tile.style.visibility = visible ? "visible" : "hidden";
+                    tile.style.transform =
+                        `translate(-50%, -50%) translateZ(${radius}px) rotateY(${angle}deg) translateZ(-${radius}px)`;
+                    tile.style.opacity = String(Math.max(0, 1 - Math.abs(angle) / limit));
+
+                    [...tile.children].forEach((slice, sliceIndex) => {
+                        const sliceAngle =
+                            (1.7777778 / 2 - (sliceIndex + .5) * (1.7777778 / slicesPerTile)) * unit;
+                        slice.style.transform =
+                            `translateZ(${radius}px) rotateY(${sliceAngle}deg) translateZ(-${radius}px)`;
+                    });
+                });
+
+                creationFrame = requestAnimationFrame(animateCreations);
+            };
+
+            fetch("creations.json")
+                .then((response) => {
+                    if (!response.ok) throw new Error(`Could not load creations.json (${response.status})`);
+                    return response.json();
+                })
+                .then((items) => {
+                    if (!Array.isArray(items) || items.length === 0) {
+                        throw new Error("creations.json must contain a non-empty array");
+                    }
+                    creationItems = items;
+                    buildTiles();
+                    creationFrame = requestAnimationFrame(animateCreations);
+                })
+                .catch((error) => {
+                    console.error(error);
+                    creationRail.setAttribute("aria-label", "Creations could not be loaded");
+                });
+            window.addEventListener("pagehide", () => cancelAnimationFrame(creationFrame), { once: true });
+        }
+
         const footerWordmark = document.querySelector(".footer-wordmark");
         const footerWordmarkMeasure = document.querySelector(".footer-wordmark-measure");
         const fitFooterWordmark = () => {

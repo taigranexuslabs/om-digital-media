@@ -351,43 +351,20 @@
             gap: 10px;
         }
 
-        .oh-logo-monogram {
+        .oh-logo-image {
             width: 76px;
             height: auto;
+            display: block;
             flex: 0 0 auto;
-            overflow: visible;
         }
 
         .oh-logo-wordmark {
-            display: flex;
-            align-items: center;
             color: #000;
             font-size: 18px;
             font-weight: 900;
             letter-spacing: 1px;
             line-height: 1;
             white-space: nowrap;
-        }
-
-        .oh-logo-wordmark span {
-            display: inline-block;
-            animation: oh-letter-in .55s cubic-bezier(.2, .75, .25, 1) both;
-            animation-delay: calc(280ms + var(--i) * 45ms);
-        }
-
-        .oh-logo-wordmark b {
-            width: 5px;
-        }
-
-        @keyframes oh-letter-in {
-            from {
-                opacity: 0;
-                transform: translateY(12px) rotate(7deg);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0) rotate(0);
-            }
         }
 
         .oh-header {
@@ -523,19 +500,22 @@
             left: 0;
             right: 0;
             top: 325px;
-            max-width: none;
+            width: min(100% - 80px, 680px);
+            max-width: 680px;
             margin: 0;
-            color: #8b8a87;
-            font-size: 16.5px;
-            line-height: 21.5px;
+            margin-inline: auto;
+            color: #73726f;
+            font-size: 18px;
+            line-height: 27px;
             letter-spacing: -.01em;
+            text-wrap: balance;
         }
 
         .orbit-hero-copy .hero-actions {
             position: absolute;
             left: 0;
             right: 0;
-            top: 392px;
+            top: 420px;
             display: flex;
             justify-content: center;
             gap: 15px;
@@ -1441,48 +1421,197 @@
             font-size: .72rem;
         }
 
-        .portfolio-grid {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 16px;
-        }
-
-        .portfolio-card {
+        .creation-rail {
             position: relative;
-            min-height: 220px;
+            height: clamp(330px, 44vw, 470px);
             overflow: hidden;
-            border-radius: 22px;
-            background: #ddd;
+            container-type: size;
+            -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 18%, #000 82%, transparent 100%);
+            mask-image: linear-gradient(90deg, transparent 0%, #000 18%, #000 82%, transparent 100%);
         }
 
-        .portfolio-card img {
+        .creation-track {
+            position: absolute;
+            inset: 0;
+            perspective: 1200px;
+            perspective-origin: 50% 56%;
+            transform-style: preserve-3d;
+        }
+
+        .creation-tile {
+            position: absolute;
+            top: 56%;
+            left: 50%;
+            width: clamp(192px, 46.22cqh, 258px);
+            height: clamp(108px, 26cqh, 145px);
+            transform-style: preserve-3d;
+            will-change: transform;
+            border: 0;
+            padding: 0;
+            background: transparent;
+            cursor: pointer;
+        }
+
+        .creation-slice {
+            position: absolute;
+            top: 0;
+            left: calc(50% - 3.125%);
+            width: calc(100% / 16 + 2px);
+            height: 100%;
+            overflow: hidden;
+            background-position: 0 50%;
+            background-repeat: no-repeat;
+            background-size: calc(1600% - 32px) 100%;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            transform-origin: center;
+            margin-left: -1px;
+            outline: 1px solid transparent;
+            box-shadow: 0 0 0 1px transparent;
+        }
+
+        .creation-slice:first-child {
+            border-radius: 14px 0 0 14px;
+            margin-left: 0;
+        }
+
+        .creation-slice:last-child {
+            border-radius: 0 14px 14px 0;
+        }
+
+        .creation-video {
+            position: absolute;
+            inset: 0;
             width: 100%;
             height: 100%;
+            border-radius: 14px;
             object-fit: cover;
-            transition: transform .55s ease;
+            pointer-events: none;
         }
 
-        .portfolio-card:hover img {
-            transform: scale(1.06);
+        .creation-overlay[hidden] {
+            display: none;
         }
 
-        .portfolio-card::after {
-            content: "";
+        .creation-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 1000;
+            display: grid;
+            place-items: center;
+            padding: 24px;
+            opacity: 0;
+            transition: opacity .25s ease;
+        }
+
+        .creation-overlay.is-open {
+            opacity: 1;
+        }
+
+        .creation-overlay-backdrop {
             position: absolute;
-            inset: auto 0 0;
-            height: 45%;
-            background: linear-gradient(transparent, rgba(0, 0, 0, .65));
+            inset: 0;
+            border: 0;
+            background: rgba(15, 16, 18, .86);
+            backdrop-filter: blur(10px);
+            cursor: pointer;
         }
 
-        .portfolio-label {
+        .creation-overlay-panel {
+            position: relative;
+            z-index: 1;
+            width: min(920px, 100%);
+            max-height: calc(100vh - 48px);
+            display: grid;
+            grid-template-columns: minmax(0, 1.45fr) minmax(240px, .55fr);
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, .18);
+            border-radius: 24px;
+            background: #fff;
+            box-shadow: 0 28px 80px rgba(0, 0, 0, .38);
+            transform: translateY(18px) scale(.98);
+            transition: transform .25s ease;
+        }
+
+        .creation-overlay.is-open .creation-overlay-panel {
+            transform: translateY(0) scale(1);
+        }
+
+        .creation-overlay-close {
             position: absolute;
-            right: 16px;
-            bottom: 14px;
-            left: 16px;
+            top: 14px;
+            right: 14px;
             z-index: 2;
+            width: 38px;
+            height: 38px;
+            border: 0;
+            border-radius: 50%;
+            background: rgba(23, 24, 27, .82);
             color: #fff;
-            font-size: clamp(.73rem, 1.2vw, .85rem);
-            font-weight: 600;
+            font-size: 1.5rem;
+            line-height: 1;
+            cursor: pointer;
+        }
+
+        .creation-overlay-media {
+            min-height: 420px;
+            display: grid;
+            place-items: center;
+            overflow: hidden;
+            background: #17181b;
+        }
+
+        .creation-overlay-media img,
+        .creation-overlay-media video {
+            width: 100%;
+            height: 100%;
+            max-height: calc(100vh - 48px);
+            object-fit: contain;
+        }
+
+        .creation-overlay-copy {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 42px 34px 34px;
+        }
+
+        .creation-overlay-copy h3 {
+            margin: 10px 0 12px;
+            font-family: "Newsreader", Georgia, serif;
+            font-size: clamp(1.8rem, 4vw, 2.5rem);
+            font-weight: 500;
+            line-height: 1.1;
+        }
+
+        .creation-overlay-copy p {
+            margin: 0;
+            color: var(--muted);
+            font-size: .88rem;
+        }
+
+        .creation-overlay-actions {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-top: 28px;
+        }
+
+        .creation-overlay-actions button {
+            width: 42px;
+            height: 42px;
+            border: 1px solid var(--line);
+            border-radius: 50%;
+            background: #fff;
+            color: var(--ink);
+            font-size: 1.1rem;
+            cursor: pointer;
+        }
+
+        .creation-overlay-actions span {
+            color: var(--muted);
+            font-size: .76rem;
         }
 
         .steps {
@@ -2015,17 +2144,13 @@
                 height: 50px;
             }
 
-            .oh-logo-monogram {
+            .oh-logo-image {
                 width: 44px;
             }
 
             .oh-logo-wordmark {
                 font-size: 13px;
                 letter-spacing: .6px;
-            }
-
-            .oh-logo-wordmark b {
-                width: 3px;
             }
 
             .oh-app {
@@ -2086,10 +2211,10 @@
             .orbit-hero-copy p {
                 position: relative;
                 top: auto;
-                width: min(100% - 80px, 560px);
+                width: min(100% - 80px, 620px);
                 margin: 20px auto 0;
-                font-size: 16.5px;
-                line-height: 22.5px;
+                font-size: 17px;
+                line-height: 26px;
             }
 
             .orbit-hero-copy .hero-actions {
@@ -2143,10 +2268,6 @@
             .testimonial,
             .location-section {
                 grid-template-columns: 1fr;
-            }
-
-            .portfolio-grid {
-                grid-template-columns: repeat(2, 1fr);
             }
 
             .steps {
@@ -2278,6 +2399,24 @@
                 padding: 7px 13px;
             }
 
+            .creation-overlay {
+                padding: 12px;
+            }
+
+            .creation-overlay-panel {
+                max-height: calc(100vh - 24px);
+                grid-template-columns: 1fr;
+                overflow-y: auto;
+            }
+
+            .creation-overlay-media {
+                min-height: 260px;
+            }
+
+            .creation-overlay-copy {
+                padding: 28px 24px 24px;
+            }
+
             .brand-mark {
                 width: 30px;
                 height: 30px;
@@ -2315,17 +2454,13 @@
                 height: 102px;
             }
 
-            .oh-logo-monogram {
+            .oh-logo-image {
                 width: 44px;
             }
 
             .oh-logo-wordmark {
                 font-size: 13px;
                 letter-spacing: .6px;
-            }
-
-            .oh-logo-wordmark b {
-                width: 3px;
             }
 
             .oh-app {
@@ -2374,10 +2509,10 @@
             .orbit-hero-copy p {
                 position: relative;
                 top: auto;
-                width: min(100% - 44px, 340px);
+                width: min(100% - 44px, 390px);
                 margin: 18px auto 0;
-                font-size: 14px;
-                line-height: 21px;
+                font-size: 15px;
+                line-height: 23px;
             }
 
             .orbit-hero-copy .hero-actions {
@@ -2468,11 +2603,6 @@
                 min-height: 255px;
             }
 
-            .portfolio-grid {
-                grid-template-columns: 1fr 1fr;
-                gap: 10px;
-            }
-
             .location-section {
                 padding: 14px;
             }
@@ -2484,10 +2614,6 @@
             .map-frame,
             .map-frame iframe {
                 min-height: 330px;
-            }
-
-            .portfolio-card {
-                min-height: 170px;
             }
 
             .step {

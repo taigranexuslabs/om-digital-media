@@ -1,0 +1,30 @@
+[
+  {
+    "title": "Creative Branding",
+    "description": "A colorful creative workspace for branding and visual identity projects.",
+    "type": "image",
+    "src": "https://images.unsplash.com/photo-1523726491678-bf852e717f6a?auto=format&fit=crop&w=900&q=85",
+    "alt": "Creative branding materials on a desk"
+  },
+  {
+    "title": "Print Production",
+    "description": "Detailed print production work with color, layout and finishing.",
+    "type": "image",
+    "src": "https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=900&q=85",
+    "alt": "Print and graphic design production"
+  },
+  {
+    "title": "Outdoor Campaign",
+    "description": "A bold outdoor campaign concept designed for strong street visibility.",
+    "type": "image",
+    "src": "https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=900&q=85",
+    "alt": "Outdoor campaign landscape"
+  },
+  {
+    "title": "Retail Signage",
+    "description": "A retail signage and display project created for a modern customer experience.",
+    "type": "image",
+    "src": "https://images.unsplash.com/photo-1549490349-8643362247b5?auto=format&fit=crop&w=900&q=85",
+    "alt": "Retail signage and customer display"
+  }
+]
